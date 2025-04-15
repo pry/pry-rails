@@ -27,6 +27,10 @@ module PryRails
         TOPLEVEL_BINDING.eval('self').extend ::Rails::ConsoleMethods
       end
 
+      if major == 7 && minor >= 2
+        require "rails/console/methods"
+      end
+
       if major > 7 || (major == 7 && minor >= 2)
         require "rails/commands/console/irb_console"
 
