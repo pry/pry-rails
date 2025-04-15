@@ -40,7 +40,47 @@ Instrument
   _id: BSON::ObjectId
   name: String
   embedded_in :artist
+Mongoid::GlobalDiscriminatorKeyAssignment::InvalidFieldHost
+  _id: BSON::ObjectId
 MODELS
+
+rails_7_2_models = <<RAILS_7_2_MODELS
+\e[0GActionMailbox::InboundEmail
+  Table doesn't exist
+  has_one :raw_email_attachment (class_name :ActiveStorage::Attachment)
+  has_one :raw_email_blob (through :raw_email_attachment, class_name :ActiveStorage::Blob)
+ActionMailbox::Record
+  Table doesn't exist
+ActionText::EncryptedRichText
+  Table doesn't exist
+  belongs_to :record
+  has_many :embeds_attachments (class_name :ActiveStorage::Attachment)
+  has_many :embeds_blobs (through :embeds_attachments, class_name :ActiveStorage::Blob)
+ActionText::Record
+  Table doesn't exist
+ActionText::RichText
+  Table doesn't exist
+  belongs_to :record
+  has_many :embeds_attachments (class_name :ActiveStorage::Attachment)
+  has_many :embeds_blobs (through :embeds_attachments, class_name :ActiveStorage::Blob)
+ActiveStorage::Attachment
+  Table doesn't exist
+  belongs_to :blob (class_name :ActiveStorage::Blob)
+  belongs_to :record
+ActiveStorage::Blob
+  Table doesn't exist
+  has_many :attachments
+  has_many :variant_records (class_name :ActiveStorage::VariantRecord)
+  has_one :preview_image_attachment (class_name :ActiveStorage::Attachment)
+  has_one :preview_image_blob (through :preview_image_attachment, class_name :ActiveStorage::Blob)
+ActiveStorage::Record
+  Table doesn't exist
+ActiveStorage::VariantRecord
+  Table doesn't exist
+  belongs_to :blob
+  has_one :image_attachment (class_name :ActiveStorage::Attachment)
+  has_one :image_blob (through :image_attachment, class_name :ActiveStorage::Blob)
+RAILS_7_2_MODELS
 
     internal_models = <<MODELS
 ActiveRecord::InternalMetadata
@@ -58,11 +98,13 @@ MODELS
       expected_output += mongoid_models
     end
 
-    if Rails::VERSION::MAJOR >= 5
+    if (Rails::VERSION::MAJOR >= 7 && Rails::VERSION::MINOR >= 2) || Rails::VERSION::MAJOR >= 8
+      expected_output = rails_7_2_models + expected_output
+    elsif Rails::VERSION::MAJOR >= 5
       expected_output = internal_models + expected_output
     end
 
-    output.must_equal expected_output
+    _(output).must_equal expected_output
   end
 
   it "should highlight the given phrase with --grep" do
@@ -71,12 +113,12 @@ MODELS
 
       output = mock_pry('show-models --grep rating', 'exit-all')
 
-      output.must_include "Beer"
-      output.must_include "\e[7mrating\e[27m"
-      output.wont_include "Pokemon"
+      _(output).must_include "Beer"
+      _(output).must_include "\e[7mrating\e[27m"
+      _(output).wont_include "Pokemon"
 
       if defined?(Mongoid)
-        output.wont_include "Artist"
+        _(output).wont_include "Artist"
       end
     ensure
       Pry.color = false
@@ -86,7 +128,7 @@ MODELS
   if defined?(Mongoid)
     it "should also filter for mongoid" do
       output = mock_pry('show-models --grep beer', 'exit-all')
-      output.must_include 'Artist'
+      _(output).must_include 'Artist'
     end
   end
 end

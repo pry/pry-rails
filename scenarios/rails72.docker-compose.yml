@@ -1,0 +1,14 @@
+---
+services:
+  scenario:
+    build:
+      context: ..
+      dockerfile: scenarios/rails72.dockerfile
+    image: pryrails_scenario_rails72
+    volumes:
+    - "..:/scenario"
+    - "bundle_rails72:/usr/local/bundle"
+    environment:
+      BUNDLE_GEMFILE: scenarios/rails72.gemfile
+volumes:
+  bundle_rails72: {}
