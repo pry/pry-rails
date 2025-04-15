@@ -7,7 +7,7 @@ describe "show-model" do
     output = mock_pry('show-model Beer', 'exit-all')
 
     expected = <<MODEL
-Beer
+\e[0GBeer
   id: integer
   name: string
   type: string
@@ -25,7 +25,7 @@ MODEL
       output = mock_pry('show-model Artist', 'exit-all')
 
       expected = <<MODEL
-Artist
+\e[0GArtist
   _id: BSON::ObjectId
   name: String
   embeds_one :beer (validate)
@@ -40,12 +40,12 @@ MODEL
 
   it "should print an error if the model doesn't exist" do
     output = mock_pry('show-model FloojBulb', 'exit-all')
-    output.must_equal "Couldn't find model FloojBulb!\n"
+    output.must_equal "\e[0GCouldn't find model FloojBulb!\n"
   end
 
   it "should print an error if it doesn't know what to do with the model" do
     output = mock_pry('show-model PryRails', 'exit-all')
-    output.must_equal "Don't know how to show PryRails!\n"
+    output.must_equal "\e[0GDon't know how to show PryRails!\n"
   end
 
   it "should print help if no model name is given" do
