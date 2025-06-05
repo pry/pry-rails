@@ -14,12 +14,14 @@ end
 class TestApp < Rails::Application
   config.active_support.deprecation = :log
   config.eager_load = false
+  config.active_storage.service = :local
 
   config.secret_token = 'a' * 100
 
   config.root = File.expand_path('../..', __FILE__)
 end
 
+ENV['SECRET_KEY_BASE_DUMMY'] = '1'
 TestApp.initialize!
 
 # Create in-memory database
@@ -61,6 +63,12 @@ end
 class Pokemon < ActiveRecord::Base
   belongs_to :hacker
   has_many :beers, :through => :hacker
+end
+
+CarsController = Class.new(ActionController::Base)
+module Admin
+  CarsController = Class.new(ActionController::Base)
+  TrucksController = Class.new(ActionController::Base)
 end
 
 if defined?(Mongoid)

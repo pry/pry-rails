@@ -1,6 +1,7 @@
 # encoding: UTF-8
 
 require 'spec_helper'
+require 'logger'
 
 if (Rails::VERSION::MAJOR == 5 && Rails::VERSION::MINOR >= 1) ||
     Rails::VERSION::MAJOR >= 6
@@ -35,7 +36,7 @@ describe PryRails::Railtie do
     end
 
     %w(app helper reload!).each do |helper|
-      TOPLEVEL_BINDING.eval("respond_to?(:#{helper}, true)").must_equal true
+      _(TOPLEVEL_BINDING.eval("respond_to?(:#{helper}, true)")).must_equal true
     end
   end
 end
