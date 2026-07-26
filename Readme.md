@@ -8,8 +8,8 @@ This is a small gem which causes `rails console` to open [pry](https://pry.githu
 
 # Prerequisites
 
-- A Rails >= 3.0 Application
-- Ruby >= 1.9
+- A Rails >= 6.0 application
+- Ruby >= 3.1 (tested through Ruby 4.0)
 
 # Installation
 
@@ -108,27 +108,21 @@ Note that you may need to run `spring stop` first.
 
 # Developing and Testing
 
-This repo uses [Roadshow] to generate a [Docker Compose] file for each
-supported version of Rails (with a compatible version of Ruby for each one).
-
-To run specs across all versions, you can either [get the Roadshow tool] and
-run `roadshow run`, or use Docker Compose directly:
-
 ```
-$ for fn in scenarios/*.docker-compose.yml; do docker-compose -f $fn run --rm scenario; done
+$ bundle install
+$ bundle exec rake test       # run the test suite
+$ bundle exec rubocop         # lint
+$ bundle exec bundler-audit check --update   # dependency security audit
 ```
 
-You can also manually run the Rails console and server on each version with
-`roadshow run rake console` and `roadshow run rake server`, or run them on a
-specific version with, e.g., `roadshow run -s rails40 rake console`.
+Set `COVERAGE=1` before running the tests to generate a SimpleCov report in
+`coverage/index.html`.
 
-To update the set of scenarios, edit `scenarios.yml` and run `roadshow
-generate`, although the Gemfiles in the `scenarios` directory need to be
-maintained manually.
+You can also start a Rails console against the spec app's fixture Rails
+application with `rake console`.
 
-[Roadshow]: https://github.com/rf-/roadshow
-[Docker Compose]: https://docs.docker.com/compose/
-[get the Roadshow tool]: https://github.com/rf-/roadshow/releases
+CI (`.github/workflows/ci.yml`) runs the test suite against Ruby 3.2, 3.3,
+3.4, and 4.0.6, plus RuboCop and bundler-audit.
 
 # Alternative
 

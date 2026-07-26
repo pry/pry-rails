@@ -1,5 +1,5 @@
-# encoding: UTF-8
+# frozen_string_literal: true
 
 module PryRails
-  VERSION = "0.3.11"
+  VERSION = '0.4.0'
 end

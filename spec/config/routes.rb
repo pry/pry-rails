@@ -1,5 +1,10 @@
+# frozen_string_literal: true
+
 TestApp.routes.draw do
   resource :pokemon, :beer
   get 'exit' => proc { exit! }
-  get 'pry' => proc { binding.pry; [200, {}, ['']] }
+  get 'pry' => proc {
+    binding.pry
+    [200, {}, ['']]
+  }
 end

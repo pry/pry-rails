@@ -1,0 +1,118 @@
+plugins:
+  - rubocop-minitest
+  - rubocop-rake
+
+AllCops:
+  NewCops: enable
+  TargetRubyVersion: 3.1
+  SuggestExtensions: false
+  Exclude:
+    - 'vendor/**/*'
+    - 'pkg/**/*'
+
+# The gem's entry point intentionally matches the (hyphenated) gem name,
+# per Bundler's own gem-skeleton convention.
+Naming/FileName:
+  Exclude:
+    - 'lib/pry-rails.rb'
+
+Gemspec/DevelopmentDependencies:
+  EnforcedStyle: Gemfile
+
+# This is a small, single-purpose command-line/console gem; a handful of
+# its Pry commands are inherently a bit long (they format multi-line
+# output). Keep the length cops, but with a bit more headroom than the
+# defaults instead of disabling them outright.
+Metrics/MethodLength:
+  Max: 25
+
+Metrics/AbcSize:
+  Max: 25
+
+Metrics/ClassLength:
+  Max: 150
+
+Metrics/CyclomaticComplexity:
+  Max: 10
+
+Metrics/PerceivedComplexity:
+  Max: 10
+
+# Pry::ClassCommand subclasses call `add_command(self)` at class-body scope
+# and rely on `banner <<-BANNER ... BANNER` for command help text.
+Layout/HeredocIndentation:
+  Enabled: false
+
+Style/Documentation:
+  Exclude:
+    - 'spec/**/*'
+
+# `case; when defined?(Foo); ...; end` (no case subject) reads more
+# naturally here than a chain of `if/elsif`.
+Style/EmptyCaseCondition:
+  Enabled: false
+
+Style/StringLiterals:
+  EnforcedStyle: single_quotes
+
+Style/FrozenStringLiteralComment:
+  EnforcedStyle: always
+
+# `FooController = Class.new(ActionController::Base)` inside a `before` block
+# is how these specs define disposable, per-example test controllers.
+Lint/ConstantDefinitionInBlock:
+  Exclude:
+    - 'spec/**/*.rb'
+
+# spec/railtie_spec.rb uses a global to observe, from outside a stubbed
+# Pry class, whether Pry.start was actually invoked by Rails::Console.
+Style/GlobalVars:
+  Exclude:
+    - 'spec/railtie_spec.rb'
+
+Naming/ConstantName:
+  Exclude:
+    - 'spec/railtie_spec.rb'
+
+# spec/config/routes.rb defines a `/pry` route so the app can be run
+# standalone (`rake console`) with a real breakpoint to interact with.
+Lint/Debugger:
+  Exclude:
+    - 'spec/config/routes.rb'
+
+# Mongoid is an optional dependency; spec/config/environment.rb
+# deliberately no-ops if it isn't installed.
+Lint/SuppressedException:
+  Exclude:
+    - 'spec/config/environment.rb'
+
+# route.verb has historically been either a String or a Regexp depending on
+# the Rails version, so `===` (not `==`) is required to match both.
+#
+# show_models.rb deliberately uses `Class === o` instead of
+# `o.is_a?(Class)`/`o.instance_of?(Class)` while scanning ObjectSpace for
+# Mongoid models: ActiveSupport's deprecation proxies undefine almost all
+# of their own instance methods (to force a deprecation warning on any
+# call), so calling a method on `o` to ask what it is would itself
+# trigger the very warning this is trying to avoid. `Module#===` doesn't
+# call a method on `o`.
+Style/CaseEquality:
+  Exclude:
+    - 'lib/pry-rails/commands/find_route.rb'
+    - 'lib/pry-rails/commands/show_models.rb'
+
+# rake console/development_env are self-explanatory local dev helpers.
+Rake/Desc:
+  Enabled: false
+
+# Specs favor long, readable `describe`/`it` blocks (often containing
+# multi-line expected-output heredocs) over splitting into helper methods,
+# and gemspecs are conventionally one big DSL block.
+Metrics/BlockLength:
+  Exclude:
+    - 'spec/**/*.rb'
+    - '*.gemspec'
+    # This Railtie hook branches on several Rails major/minor versions to
+    # pick the right way to swap in Pry and expose console helpers; that's
+    # inherent to what it does, not a sign it should be split up.
+    - 'lib/pry-rails/railtie.rb'

@@ -1,42 +1,47 @@
-# encoding: UTF-8
+# frozen_string_literal: true
 
-class PryRails::ShowModel < Pry::ClassCommand
-  match "show-model"
-  group "Rails"
-  description "Show the given model."
+module PryRails
+  # `show-model` pry command: eager-loads the app and prints a single
+  # named model's columns/fields and associations, via
+  # {PryRails::ModelFormatter}.
+  class ShowModel < Pry::ClassCommand
+    match 'show-model'
+    group 'Rails'
+    description 'Show the given model.'
 
-  def options(opt)
-    opt.banner unindent <<-USAGE
+    def options(opt)
+      opt.banner unindent <<-USAGE
       Usage: show-model <model name>
 
       show-model displays one model from the current Rails app.
-    USAGE
-  end
-
-  def process
-    Rails.application.eager_load!
-
-    if args.empty?
-      output.puts opts
-      return
+      USAGE
     end
 
-    begin
-      model = Object.const_get(args.first)
-    rescue NameError
-      output.puts "Couldn't find model #{args.first}!"
-      return
-    end
+    def process
+      Rails.application.eager_load!
 
-    formatter = PryRails::ModelFormatter.new
+      if args.empty?
+        output.puts opts
+        return
+      end
 
-    case
-    when defined?(ActiveRecord::Base) && model < ActiveRecord::Base
-      output.puts formatter.format_active_record(model)
-    when defined?(Mongoid::Document) && model < Mongoid::Document
-      output.puts formatter.format_mongoid(model)
-    else
-      output.puts "Don't know how to show #{model}!"
+      begin
+        model = Object.const_get(args.first)
+      rescue NameError
+        output.puts "Couldn't find model #{args.first}!"
+        return
+      end
+
+      formatter = PryRails::ModelFormatter.new
+
+      case
+      when defined?(ActiveRecord::Base) && model < ActiveRecord::Base
+        output.puts formatter.format_active_record(model)
+      when defined?(Mongoid::Document) && model < Mongoid::Document
+        output.puts formatter.format_mongoid(model)
+      else
+        output.puts "Don't know how to show #{model}!"
+      end
     end
   end
 end

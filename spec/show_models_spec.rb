@@ -1,12 +1,12 @@
-# encoding: UTF-8
+# frozen_string_literal: true
 
 require 'spec_helper'
 
-describe "show-models" do
-  it "should print a list of models" do
+describe 'show-models' do
+  it 'should print a list of models' do
     output = mock_pry('show-models', 'exit-all')
 
-    ar_models = <<MODELS
+    beer_model = <<MODEL
 Beer
   id: integer
   name: string
@@ -15,11 +15,17 @@ Beer
   ibu: integer
   abv: integer
   belongs_to :hacker
+MODEL
+
+    hacker_model = <<MODEL
 Hacker
   id: integer
   social_ability: integer
   has_many :beers
   has_many :pokemons
+MODEL
+
+    pokemon_model = <<MODEL
 Pokemon
   id: integer
   name: string
@@ -28,9 +34,13 @@ Pokemon
   abilities: string
   belongs_to :hacker
   has_many :beers (through :hacker)
-MODELS
+MODEL
 
-    mongoid_models = <<MODELS
+    if defined?(Mongoid)
+      output.gsub!(/^ *_type: String\n/, '') # mongoid 3.0 and 3.1 differ on this
+      output.gsub!('Moped::BSON', 'BSON')    # mongoid 3 and 4 differ on this
+
+      mongoid_models = <<MODELS
 Artist
   _id: BSON::ObjectId
   name: String
@@ -42,51 +52,41 @@ Instrument
   embedded_in :artist
 MODELS
 
-    internal_models = <<MODELS
-ActiveRecord::InternalMetadata
-  key: string
-  value: string
-  created_at: datetime
-  updated_at: datetime
-MODELS
-
-    expected_output = ar_models
-
-    if defined?(Mongoid)
-      output.gsub!(/^ *_type: String\n/, '') # mongoid 3.0 and 3.1 differ on this
-      output.gsub!(/Moped::BSON/, 'BSON')    # mongoid 3 and 4 differ on this
-      expected_output += mongoid_models
+      _(output).must_include mongoid_models
     end
 
-    if Rails::VERSION::MAJOR >= 5
-      expected_output = internal_models + expected_output
-    end
+    # `require "rails/all"` (as a real app's config/application.rb would)
+    # pulls in ActionText/ActiveStorage/ActionMailbox, which register their
+    # own ActiveRecord models. Rather than pinning the exact set of
+    # framework-internal models here (which varies across Rails versions),
+    # just assert that our own app's models show up, correctly formatted
+    # and alphabetically ordered among whatever else is present.
+    _(output).must_include beer_model
+    _(output).must_include hacker_model
+    _(output).must_include pokemon_model
 
-    output.must_equal expected_output
+    _(output.index(beer_model)).must_be :<, output.index(hacker_model)
+    _(output.index(hacker_model)).must_be :<, output.index(pokemon_model)
   end
 
-  it "should highlight the given phrase with --grep" do
-    begin
-      Pry.color = true
+  it 'should highlight the given phrase with --grep' do
+    Pry.color = true
 
-      output = mock_pry('show-models --grep rating', 'exit-all')
+    output = mock_pry('show-models --grep rating', 'exit-all')
 
-      output.must_include "Beer"
-      output.must_include "\e[7mrating\e[27m"
-      output.wont_include "Pokemon"
+    _(output).must_include 'Beer'
+    _(output).must_include "\e[7mrating\e[27m"
+    _(output).wont_include 'Pokemon'
 
-      if defined?(Mongoid)
-        output.wont_include "Artist"
-      end
-    ensure
-      Pry.color = false
-    end
+    _(output).wont_include 'Artist' if defined?(Mongoid)
+  ensure
+    Pry.color = false
   end
 
   if defined?(Mongoid)
-    it "should also filter for mongoid" do
+    it 'should also filter for mongoid' do
       output = mock_pry('show-models --grep beer', 'exit-all')
-      output.must_include 'Artist'
+      _(output).must_include 'Artist'
     end
   end
 end
