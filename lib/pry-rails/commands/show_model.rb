@@ -31,9 +31,9 @@ class PryRails::ShowModel < Pry::ClassCommand
     formatter = PryRails::ModelFormatter.new
 
     case
-    when defined?(ActiveRecord::Base) && model < ActiveRecord::Base
+    when defined?(ActiveRecord::Base) && Class === model && model < ActiveRecord::Base
       output.puts formatter.format_active_record(model)
-    when defined?(Mongoid::Document) && model < Mongoid::Document
+    when defined?(Mongoid::Document) && Class === model && model < Mongoid::Document
       output.puts formatter.format_mongoid(model)
     else
       output.puts "Don't know how to show #{model}!"
