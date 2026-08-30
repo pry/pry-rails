@@ -25,7 +25,12 @@ class PryRails::FindRoute < Pry::ClassCommand
   private
 
   def single_action(controller)
-    show_routes { |route| route.defaults == controller_and_action_from(controller) }
+    controller_and_action = controller_and_action_from(controller)
+    show_routes do |route|
+      controller_and_action.all? do |key, value|
+        route.defaults[key].to_s == value
+      end
+    end
   end
 
   def all_actions(controller)
