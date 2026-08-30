@@ -15,9 +15,11 @@ Gem::Specification.new do |s|
 
   # s.rubyforge_project = "pry-rails"
 
-  s.files         = `git ls-files`.split("\n")
-  s.test_files    = `git ls-files -- {test,spec,features}/*`.split("\n")
-  s.executables   = `git ls-files -- bin/*`.split("\n").map{ |f| File.basename(f) }
+  files = Dir.chdir(File.dirname(__FILE__)) { `git ls-files -z`.split("\0") }
+
+  s.files         = files
+  s.test_files    = files.grep(%r{\A(?:test|spec|features)/})
+  s.executables   = files.grep(%r{\Abin/}).map { |f| File.basename(f) }
   s.require_paths = ["lib"]
 
   s.add_dependency "pry", ">= 0.13.0"
