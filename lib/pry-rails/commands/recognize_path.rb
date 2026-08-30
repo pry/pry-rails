@@ -23,9 +23,9 @@ class PryRails::RecognizePath < Pry::ClassCommand
     begin
       info = routes.recognize_path("http://#{path}", :method => method)
     rescue ActionController::UnknownHttpMethod
-      output.puts "Unknown HTTP method: #{method}"
+      return output.puts "Unknown HTTP method: #{method}"
     rescue ActionController::RoutingError => e
-      output.puts e
+      return output.puts e
     end
 
     output.puts Pry::Helpers::BaseHelpers.colorize_code(info)
